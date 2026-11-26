@@ -45,6 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
     let mut users:HashSet<u32> = HashSet::new();
     let mut movies:HashSet<u32> = HashSet::new();
     let mut count_movie_rates:HashMap<u32,usize> = HashMap::new();
+    let mut count_user_rates:HashMap<u32,usize> = HashMap::new();
     let mut movie_names:HashMap<u32, &String> = HashMap::new();
     let mut counts = [0usize;11];
 
@@ -53,28 +54,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>>{
         movies.insert(i.movie_id);
         let index = (i.rating * 2.0) as usize;
         counts[index] +=1;
-        let counter = count_movie_rates.entry(i.movie_id).or_insert(0);
-        *counter+=1;
+        let movie_counter = count_movie_rates.entry(i.movie_id).or_insert(0);
+        *movie_counter+=1;
+        let user_counter = count_user_rates.entry(i.user_id).or_insert(0);
+        *user_counter+=1;
     }
     for i in &mov_vec{
         movie_names.insert(i.movie_id, &i.title);
     }
 
-    let mut vec_movie_rates: Vec<(u32, usize)> = count_movie_rates.into_iter().collect();
-    vec_movie_rates.sort_by(|a, b| b.1.cmp(&a.1));
-    for i in vec_movie_rates.into_iter().take(10){
-        let mut movie_name = String::new();
-        if let Some(title) = movie_names.get(&i.0){
-            movie_name = title.to_string();
+    // let mut vec_movie_rates: Vec<(u32, usize)> = count_movie_rates.into_iter().collect();
+    
+    // vec_movie_rates.sort_by(|a, b| b.1.cmp(&a.1));
+    // for i in vec_movie_rates.into_iter().take(10){
+    //     let mut movie_name = String::new();
+    //     if let Some(title) = movie_names.get(&i.0){
+    //         movie_name = title.to_string();
+    //     }
+    //      println!("{} - {} оценок.", movie_name, i.1)
+    // }
+    let mut vec_user_rates: Vec<(u32, usize)> = count_user_rates.into_iter().collect();
+    vec_user_rates.sort_by(|a, b| b.1.cmp(&a.1));
+    for i in vec_user_rates.into_iter().take(10){
+        let mut user_name = String::new();
+        if let Some(user) = users.get(&i.0){
+            user_name = user.to_string();
         }
-         println!("{} - {} оценок.", movie_name, i.1)
+         println!("Пользователь {} - {} оценок.", user_name, i.1)
     }
-    println!("{}", mov_vec.len());
-    let fullness = (rate_vec.len() as f64) / ((users.len() as f64) * (movies.len() as f64));
-    println!("Пользователи: {}, Фильмы: {}, Заполненность матрицы: {:.2} %", users.len(), movies.len(), fullness * 100.0);
-    for i in 1..=10{
-        println!("Оценка :{}, Количество оценок: {}",i as f32 / 2.0, counts[i]);
-    }
+    // println!("{}", mov_vec.len());
+    // let fullness = (rate_vec.len() as f64) / ((users.len() as f64) * (movies.len() as f64));
+    // println!("Пользователи: {}, Фильмы: {}, Заполненность матрицы: {:.2} %", users.len(), movies.len(), fullness * 100.0);
+    // for i in 1..=10{
+    //     println!("Оценка :{}, Количество оценок: {}",i as f32 / 2.0, counts[i]);
+    // }
    
     Ok(())
 }
